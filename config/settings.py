@@ -157,3 +157,17 @@ import dj_database_url as _dj_db
 if _os.environ.get("DATABASE_URL"):
     DATABASES["default"] = _dj_db.config(conn_max_age=600, ssl_require=True)
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# --- RENDER HOSTNAME & CSRF TRUST ---
+_render_host = _os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS = list(ALLOWED_HOSTS) + [_render_host, ".onrender.com"]
+elif _os.environ.get("RENDER") and ".onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS = list(ALLOWED_HOSTS) + [".onrender.com"]
+
+CSRF_TRUSTED_ORIGINS = [
+    o for o in [
+        f"https://{_render_host}" if _render_host else "",
+        _os.environ.get("FRONTEND_URL", "").strip().rstrip("/"),
+    ] if o.startswith("https://")
+]

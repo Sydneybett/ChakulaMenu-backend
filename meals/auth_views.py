@@ -52,8 +52,9 @@ def send_mail_sync_or_async(subject, message, recipient_email, wait=False):
         sender_email = getattr(settings, "EMAIL_HOST_USER", "") or "chakulamenu3@gmail.com"
 
         if relay_url:
-            if not relay_url.startswith("https://google.com"):
-                raise RuntimeError("EMAIL_RELAY_URL must start with https://google.com and end with /exec.")
+            if not (relay_url.startswith("https://") and "google.com" in relay_url and relay_url.endswith("/exec")):
+                prefix = relay_url[:28] if relay_url else "EMPTY"
+                raise RuntimeError(f"Invalid EMAIL_RELAY_URL (starts with '{prefix}'). Paste the full Web app URL ending with /exec.")
             payload = json.dumps({
                 "to": recipient_email,
                 "subject": subject,

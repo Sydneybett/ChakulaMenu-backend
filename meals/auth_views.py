@@ -39,13 +39,70 @@ from .models import SellerProfile
 User = get_user_model()
 
 
-def send_mail_async(subject, message, recipient):
-    def _task():
+def send_mail_async(subject, message, recipient_email):
+    def _worker():
+        import json
+        import urllib.request
+        from django.conf import settings
+        from django.core.mail import send_mail
+
+        relay_url = os.environ.get("EMAIL_RELAY_URL", "").strip()
+        brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
+        sender_email = getattr(settings, "EMAIL_HOST_USER", "") or "chakulamenu3@gmail.com"
+
         try:
-            send_mail(subject=subject, message=message, from_email=settings.DEFAULT_FROM_EMAIL, recipient_list=[recipient], fail_silently=False)
-        except Exception as e:
-            print("Background email error:", e)
-    threading.Thread(target=_task, daemon=True).start()
+            if relay_url:
+                payload = json.dumps({
+                    "to": recipient_email,
+                    "subject": subject,
+                    "body": message,
+                    "secret": os.environ.get("EMAIL_RELAY_SECRET", ""),
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    relay_url,
+                    data=payload,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    print(f"Email sent via HTTPS relay ({resp.status}) to {recipient_email}")
+                return
+
+            if brevo_key:
+                payload = json.dumps({
+                    "sender": {"name": "ChakulaMenu", "email": sender_email},
+                    "to": [{"email": recipient_email}],
+                    "subject": subject,
+                    "textContent": message,
+                }).encode("utf-8")
+                req = urllib.request.Request(
+                    "https://api.brevo.com/v3/smtp/email",
+                    data=payload,
+                    headers={
+                        "api-key": brevo_key,
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    print(f"Email sent via Brevo HTTPS API ({resp.status}) to {recipient_email}")
+                return
+
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                [recipient_email],
+                fail_silently=False,
+            )
+            print(f"Email sent via SMTP to {recipient_email}")
+        except Exception as exc:
+            print(f"Email delivery error for {recipient_email}: {exc}")
+
+    import threading
+    threading.Thread(target=_worker, daemon=True).start()
+
 
 def generate_code():
     return f"{random.randint(100000, 999999)}"

@@ -48,7 +48,7 @@ def send_mail_sync_or_async(subject, message, recipient_email, wait=False):
 
     def _deliver():
         relay_url = os.environ.get("EMAIL_RELAY_URL", "").strip()
-        relay_secret = os.environ.get("EMAIL_RELAY_SECRET", "").strip()
+        relay_secret = os.environ.get("EMAIL_RELAY_SECRET", "chakulamenu_secret_2026").strip()
         sender_email = getattr(settings, "EMAIL_HOST_USER", "") or "chakulamenu3@gmail.com"
 
         if relay_url:

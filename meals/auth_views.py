@@ -53,7 +53,7 @@ def send_mail_sync_or_async(subject, message, recipient_email, wait=False):
 
         if relay_url:
             if not relay_url.startswith("https://google.com"):
-                raise RuntimeError("EMAIL_RELAY_URL must be the full https://google.com Web app URL.")
+                raise RuntimeError("EMAIL_RELAY_URL must start with https://google.com and end with /exec.")
             payload = json.dumps({
                 "to": recipient_email,
                 "subject": subject,

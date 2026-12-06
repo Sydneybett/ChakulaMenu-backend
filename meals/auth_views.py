@@ -152,9 +152,7 @@ def register_seller(request):
         }
     )
 
-    send_mail_async('ChakulaMenu - Step 1: Your Verification Code', f'Hello {full_name},\n\nYour ChakulaMenu verification code is: {code}\n\nEnter this 6-digit code in the app to receive your final Gmail confirmation link.', email)
-
-    return Response({'message': 'Step 1 complete: Verification code sent to your Gmail.', 'email': email}, status=status.HTTP_201_CREATED)
+    return Response({'message': 'Registration submitted! Please wait for admin approval before logging in.', 'email': email}, status=status.HTTP_201_CREATED)
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -236,12 +234,7 @@ def custom_login(request):
     if not user or not user.check_password(password):
         return Response({'error': 'Invalid email/username or password.'}, status=status.HTTP_400_BAD_REQUEST)
     if not user.is_active:
-        profile = getattr(user, 'seller_profile', None)
-        if profile and profile.is_verified:
-            return Response({'error': 'Your email is verified. Please wait for admin approval before logging in.'}, status=status.HTTP_403_FORBIDDEN)
-        if profile and profile.confirmation_token:
-            return Response({'error': 'Please click the confirmation link sent to your Gmail before logging in.'}, status=status.HTTP_403_FORBIDDEN)
-        return Response({'error': 'Please verify your email code first.', 'needs_verification': True, 'email': user.email}, status=status.HTTP_403_FORBIDDEN)
+        return Response({'error': 'Your account is pending admin approval. Please wait for the admin to approve your account before logging in.'}, status=status.HTTP_403_FORBIDDEN)
 
     token, _ = Token.objects.get_or_create(user=user)
     display_name = getattr(getattr(user, 'seller_profile', None), 'full_name', '') or user.first_name or user.username

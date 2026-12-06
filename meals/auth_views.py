@@ -310,12 +310,4 @@ def admin_toggle_seller(request, user_id):
     was_active = seller.is_active
     seller.is_active = approve
     seller.save(update_fields=['is_active'])
-    if approve and not was_active and seller.email:
-        full_name = getattr(getattr(seller, 'seller_profile', None), 'full_name', '') or seller.first_name or seller.username
-        login_url = _safe_frontend_url('') if '_safe_frontend_url' in globals() else os.environ.get('FRONTEND_URL', 'http://localhost:5173')
-        send_mail_async(
-            'ChakulaMenu - Seller Account Approved!',
-            f'Hello {full_name},\n\nYour ChakulaMenu seller account has been approved by the admin.\n\nYou can now log in and start recording meals at:\n{login_url}\n\nWelcome to ChakulaMenu!',
-            seller.email
-        )
     return Response({'message': 'Seller updated.', 'is_approved': approve})

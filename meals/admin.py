@@ -30,12 +30,6 @@ def approve_seller_profiles(modeladmin, request, queryset):
         if not profile.user.is_active:
             profile.user.is_active = True
             profile.user.save(update_fields=["is_active"])
-            if profile.user.email:
-                send_mail_async(
-                    'ChakulaMenu - Seller Account Approved!',
-                    f'Hello {profile.full_name},\n\nYour ChakulaMenu seller account has been approved by the admin.\n\nYou can now log in and start recording meals at:\n{login_url}\n\nWelcome to ChakulaMenu!',
-                    profile.user.email
-                )
 
 if admin.site.is_registered(SellerProfile):
     admin.site.unregister(SellerProfile)
